@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Perculus Downloader</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div class="logo">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+          <path d="M21 15V19C21 19.5304 20.7893 20.0391 20.4142 20.4142C20.0391 20.7893 19.5304 21 19 21H5C4.46957 21 3.96086 20.7893 3.58579 20.4142C3.21071 20.0391 3 19.5304 3 19V15" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M7 10L12 15L17 10" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M12 15V3" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <h1>Perculus Downloader</h1>
+      </div>
+      <div class="header-actions">
+        <button id="merge-help-btn" class="icon-btn" title="Videoları Birleştir">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+            <path d="M9.75 17L9 20L8 21H16L15 20L14.25 17M3 13H21M5 17H19C19.5304 17 20.0391 16.7893 20.4142 16.4142C20.7893 16.0391 21 15.5304 21 15V5C21 4.46957 20.7893 3.96086 20.4142 3.58579C20.0391 3.21071 19.5304 3 19 3H5C4.46957 3 3.96086 3.21071 3.58579 3.58579C3.21071 3.96086 3 4.46957 3 5V15C3 15.5304 3.21071 16.0391 3.58579 16.4142C3.96086 16.7893 4.46957 17 5 17Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+        <button id="refresh-btn" class="icon-btn" title="Yenile">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+            <path d="M21.5 2V8M21.5 8H15.5M21.5 8L18 4.5C16.7429 3.24286 15.1767 2.35223 13.4648 1.92172C11.753 1.49121 9.95718 1.53705 8.26957 2.05402C6.58197 2.57099 5.06838 3.54305 3.88108 4.86449C2.69378 6.18593 1.87428 7.80889 1.50691 9.55585C1.13954 11.3028 1.23695 13.1119 1.78904 14.8078C2.34113 16.5036 3.33184 18.0281 4.66 19.2268C5.98815 20.4255 7.60929 21.2581 9.35441 21.6429C11.0995 22.0277 12.9084 21.9521 14.6162 21.4233" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <div id="loading" class="loading">
+      <div class="spinner"></div>
+      <p>Videolar aranıyor...</p>
+    </div>
+
+    <div id="no-videos" class="empty-state" style="display: none;">
+      <svg width="64" height="64" viewBox="0 0 24 24" fill="none">
+        <path d="M23 7L16 12L23 17V7Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        <rect x="1" y="5" width="15" height="14" rx="2" stroke="currentColor" stroke-width="2"/>
+      </svg>
+      <h3>Video Bulunamadı</h3>
+      <p>Bu sayfada Perculus ders kaydı tespit edilemedi.</p>
+      <small>Lütfen bir ders kaydı sayfasında olduğunuzdan emin olun.</small>
+    </div>
+
+    <!-- Kayıt Kontrolleri -->
+    <div id="recording-controls" class="recording-controls" style="display: none;">
+      <div class="recording-status">
+        <div class="recording-indicator"></div>
+        <span id="recording-time">00:00</span>
+      </div>
+      <button id="stop-recording-btn" class="btn btn-danger">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+          <rect x="6" y="6" width="12" height="12" rx="2" stroke="currentColor" stroke-width="2"/>
+        </svg>
+        <span>Kaydı Durdur</span>
+      </button>
+    </div>
+
+    <div id="video-list" class="video-list" style="display: none;">
+      <!-- Videolar buraya dinamik olarak eklenecek -->
+    </div>
+
+    <!-- Ekran Kaydı Butonu -->
+    <div id="record-action" class="actions" style="display: none; border-top: none;">
+      <button id="start-recording-btn" class="btn btn-danger" style="width: 100%;">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+          <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2"/>
+          <circle cx="12" cy="12" r="4" fill="currentColor"/>
+        </svg>
+        <span>Ekran Kaydı Başlat</span>
+      </button>
+    </div>
+
+    <!-- İndirme/Birleştirme Butonları -->
+    <div id="actions" class="actions" style="display: none;">
+      <input type="text" id="file-prefix" placeholder="Dosya adı (opsiyonel)" class="input">
+      <button id="merge-all-btn" class="btn btn-success" style="display: none;">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+          <path d="M9.75 17L9 20L8 21H16L15 20L14.25 17M3 13H21M5 17H19C19.5304 17 20.0391 16.7893 20.4142 16.4142C20.7893 16.0391 21 15.5304 21 15V5C21 4.46957 20.7893 3.96086 20.4142 3.58579C20.0391 3.21071 19.5304 3 19 3H5C4.46957 3 3.96086 3.21071 3.58579 3.58579C3.21071 3.96086 3 4.46957 3 5V15C3 15.5304 3.21071 16.0391 3.58579 16.4142C3.96086 16.7893 4.46957 17 5 17Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span>Birleştir ve İndir</span>
+      </button>
+      <button id="download-all-btn" class="btn btn-primary">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+          <path d="M21 15V19C21 19.5304 20.7893 20.0391 20.4142 20.4142C20.0391 20.7893 19.5304 21 19 21H5C4.46957 21 3.96086 20.7893 3.58579 20.4142C3.21071 20.0391 3 19.5304 3 19V15" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M7 10L12 15L17 10" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M12 15V3" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span>Ayrı Ayrı İndir</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Merge Help Modal -->
+  <div id="merge-modal" class="modal" style="display: none;">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>Videoları Birleştirme Rehberi</h2>
+        <button class="modal-close" id="modal-close-btn">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="info-box">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2"/>
+            <path d="M12 16V12M12 8H12.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+          <p>Kamera ve ekran paylaşımı videolarını birleştirmek için aşağıdaki yöntemlerden birini kullanabilirsiniz:</p>
+        </div>
+
+        <div class="method">
+          <h3>🖥️ Yöntem 1: FFmpeg (Ücretsiz - Önerilen)</h3>
+          <ol>
+            <li><strong>FFmpeg'i indirin:</strong> <a href="https://ffmpeg.org/download.html" target="_blank">ffmpeg.org</a></li>
+            <li><strong>İndirdiğiniz videoları bir klasöre koyun</strong></li>
+            <li><strong>Terminal/CMD'de şu komutu çalıştırın:</strong></li>
+          </ol>
+          <div class="code-box">
+            <code id="ffmpeg-command">ffmpeg -i screen.webm -i camera.webm -filter_complex "[1:v]scale=320:-1[pip];[0:v][pip]overlay=W-w-20:20" -c:a copy output.webm</code>
+            <button class="copy-btn" id="copy-ffmpeg-btn" title="Kopyala">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                <rect x="9" y="9" width="13" height="13" rx="2" stroke="currentColor" stroke-width="2"/>
+                <path d="M5 15H4C3.46957 15 2.96086 14.7893 2.58579 14.4142C2.21071 14.0391 2 13.5304 2 13V4C2 3.46957 2.21071 2.96086 2.58579 2.58579C2.96086 2.21071 3.46957 2 4 2H13C13.5304 2 14.0391 2.21071 14.4142 2.58579C14.7893 2.96086 15 3.46957 15 4V5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+            </button>
+          </div>
+          <small><strong>Not:</strong> <code>screen.webm</code> ve <code>camera.webm</code> yerine kendi dosya isimlerinizi yazın.</small>
+        </div>
+
+        <div class="method">
+          <h3>🎬 Yöntem 2: Video Editörler</h3>
+          <ul>
+            <li><strong>DaVinci Resolve</strong> (Ücretsiz) - <a href="https://www.blackmagicdesign.com/products/davinciresolve" target="_blank">İndir</a></li>
+            <li><strong>Shotcut</strong> (Ücretsiz) - <a href="https://shotcut.org/" target="_blank">İndir</a></li>
+            <li><strong>OpenShot</strong> (Ücretsiz) - <a href="https://www.openshot.org/" target="_blank">İndir</a></li>
+          </ul>
+          <p>Bu programlarda ekran paylaşımını alt katman, kamerayı üst katman olarak ekleyip boyutlandırabilirsiniz.</p>
+        </div>
+
+        <div class="method">
+          <h3>🌐 Yöntem 3: Online Araçlar</h3>
+          <ul>
+            <li><strong>Kapwing</strong> - <a href="https://www.kapwing.com/" target="_blank">kapwing.com</a></li>
+            <li><strong>Clideo</strong> - <a href="https://clideo.com/" target="_blank">clideo.com</a></li>
+          </ul>
+          <p><strong>⚠️ Not:</strong> Online araçlar dosyalarınızı sunucularına yükler, gizlilik hassasiyetiniz varsa FFmpeg kullanın.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Merge Progress Modal -->
+  <div id="merge-progress-modal" class="modal" style="display: none;">
+    <div class="modal-content">
+      <div class="modal-body" style="text-align: center; padding: 40px;">
+        <div class="spinner" style="margin: 0 auto 20px;"></div>
+        <h3 style="margin-bottom: 12px;">Videolar Birleştiriliyor</h3>
+        <p id="merge-status" style="color: var(--text-secondary); margin-bottom: 20px;">Hazırlanıyor...</p>
+        <div style="width: 100%; height: 8px; background: var(--border); border-radius: 4px; overflow: hidden;">
+          <div id="merge-progress-bar" style="width: 0%; height: 100%; background: var(--primary); transition: width 0.3s;"></div>
+        </div>
+        <p id="merge-progress-text" style="margin-top: 12px; font-size: 14px; color: var(--text-secondary);">0%</p>
+      </div>
+    </div>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

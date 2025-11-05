@@ -1,0 +1,55 @@
+{
+  "manifest_version": 3,
+  "name": "Perculus Downloader",
+  "version": "1.2.0",
+  "description": "Perculus Downloader Online dersleri indirerek Perculus sistemi üzerinden ders gören öğrencilerin internet sorunu yaşamaması için tasarlanmış open source bir eklentidir",
+  "icons": {
+    "16": "assets/icon16.png",
+    "48": "assets/icon48.png",
+    "128": "assets/icon128.png"
+  },
+  "author": "Doğukan Yazar <dogukanyazar@gmail.com>",
+  "permissions": [
+    "declarativeContent",
+    "activeTab",
+    "scripting",
+    "downloads",
+    "notifications",
+    "offscreen"
+  ],
+  "host_permissions": [
+    "http://*/*",
+    "https://*/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "assets/icon16.png",
+      "48": "assets/icon48.png",
+      "128": "assets/icon128.png"
+    }
+  },
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "assets/spinner.gif",
+        "offscreen.html",
+        "vendor/ffmpeg.min.js",
+        "vendor/ffmpeg-core.js",
+        "vendor/ffmpeg-core.wasm",
+        "screen-recorder.js"
+      ],
+      "matches": ["<all_urls>"]
+    }
+  ],
+  "content_scripts": [
+    {
+      "matches": ["http://*/*","https://*/*"],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}
